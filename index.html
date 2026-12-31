@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CommercePulse — Global E-Commerce Analytics Dashboard (2025)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Filters Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18" />
+            <path d="m19 9-5 5-4-4-3 3" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">CommercePulse</div>
+          <div class="brand-subtitle">EDA Analytics Studio</div>
+        </div>
+        <button class="icon-btn mobile-close-btn" id="closeSidebarBtn" title="Close filters" aria-label="Close filters">✕</button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <div class="sidebar-section-label">
+          <span>FILTERS</span>
+          <span class="active-filter-badge" id="activeFilterCount" hidden>0 active</span>
+        </div>
+
+        <div class="filter-group">
+          <label for="searchInput">Search (all columns)</label>
+          <div class="input-with-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input type="text" id="searchInput" placeholder="e.g. London, VIP, Electronics" />
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label for="filterCountry">Country / Market</label>
+          <select id="filterCountry" multiple size="5"></select>
+        </div>
+
+        <div class="filter-group">
+          <label for="filterCategory">Product Category</label>
+          <select id="filterCategory" multiple size="5"></select>
+        </div>
+
+        <div class="filter-group">
+          <label for="filterPayment">Payment Method</label>
+          <select id="filterPayment" multiple size="4"></select>
+        </div>
+
+        <div class="filter-group">
+          <label for="filterTier">Customer Tier</label>
+          <select id="filterTier" multiple size="4"></select>
+        </div>
+
+        <div class="filter-group">
+          <label for="filterShipping">Shipping Tier</label>
+          <select id="filterShipping" multiple size="3"></select>
+        </div>
+
+        <div class="filter-group">
+          <label for="filterGender">Gender</label>
+          <select id="filterGender" multiple size="3"></select>
+        </div>
+
+        <div class="filter-group">
+          <label>Customer Age Range</label>
+          <div class="range-pair">
+            <input type="number" id="ageMin" placeholder="Min" />
+            <span class="range-sep">–</span>
+            <input type="number" id="ageMax" placeholder="Max" />
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label>Order Value Range ($)</label>
+          <div class="range-pair">
+            <input type="number" id="valMin" placeholder="Min" step="10" />
+            <span class="range-sep">–</span>
+            <input type="number" id="valMax" placeholder="Max" step="10" />
+          </div>
+        </div>
+
+        <p class="filter-tip">Tip: Hold <strong>Ctrl</strong> (or <strong>Cmd</strong>) to select multiple items.</p>
+
+        <div class="sidebar-actions">
+          <button class="btn btn-secondary" id="resetFiltersBtn">Reset Filters</button>
+          <button class="btn btn-primary" id="exportCsvBtn">Export CSV</button>
+        </div>
+
+        <div class="csv-upload-box">
+          <label for="customCsvInput" class="csv-upload-label">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span>Load Custom CSV</span>
+          </label>
+          <input type="file" id="customCsvInput" accept=".csv,text/csv" hidden />
+          <div class="csv-upload-hint" id="datasetSourceText">Source: cleaned_ecommerce_sales.csv</div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content Workspace -->
+    <main class="main-content">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu-btn" id="openSidebarBtn" title="Open filters" aria-label="Open filters">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div>
+            <h1>Global E-Commerce Sales Analytics</h1>
+            <p class="topbar-subtitle">Interactive 2025 Exploratory Data Analysis &bull; Revenue, Customer Segments &amp; Fulfillment</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span class="status-pill" id="liveRowPill">Showing <strong>600</strong> / 600 orders</span>
+          <button class="btn-icon-pill" id="themeToggleBtn" title="Toggle Dark / Light Theme">
+            <span id="themeIcon">🌙</span>
+            <span id="themeLabel">Dark</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- KPI Cards Strip (6 Cards) -->
+      <section class="kpi-grid" aria-label="Key Performance Indicators">
+        <article class="kpi-card accent-teal">
+          <div class="kpi-label">TOTAL ORDERS</div>
+          <div class="kpi-value" id="kpiOrders">—</div>
+          <div class="kpi-sub" id="kpiRevenueSub">Gross Revenue: —</div>
+        </article>
+        <article class="kpi-card accent-indigo">
+          <div class="kpi-label">MARKETS COVERED</div>
+          <div class="kpi-value" id="kpiMarkets">—</div>
+          <div class="kpi-sub" id="kpiMarketsSub">Global countries</div>
+        </article>
+        <article class="kpi-card accent-emerald">
+          <div class="kpi-label">AVG ORDER VALUE</div>
+          <div class="kpi-value" id="kpiAov">—</div>
+          <div class="kpi-sub" id="kpiAovSub">Median: —</div>
+        </article>
+        <article class="kpi-card accent-amber">
+          <div class="kpi-label">AVG CUSTOMER AGE</div>
+          <div class="kpi-value" id="kpiAge">—</div>
+          <div class="kpi-sub" id="kpiAgeSub">Range: —</div>
+        </article>
+        <article class="kpi-card accent-rose">
+          <div class="kpi-label">REPEAT BUYER %</div>
+          <div class="kpi-value" id="kpiRepeat">—</div>
+          <div class="kpi-sub" id="kpiReturnSub">Return rate: —</div>
+        </article>
+        <article class="kpi-card accent-violet">
+          <div class="kpi-label">AVG SATISFACTION</div>
+          <div class="kpi-value" id="kpiSat">—</div>
+          <div class="kpi-sub" id="kpiMarginSub">Avg margin: —</div>
+        </article>
+      </section>
+
+      <!-- Navigation Tabs -->
+      <nav class="tabs-bar" role="tablist" aria-label="Dashboard views">
+        <button class="tab-btn active" role="tab" data-tab="charts" aria-selected="true">
+          All Charts <span class="tab-count">12</span>
+        </button>
+        <button class="tab-btn" role="tab" data-tab="table" aria-selected="false">
+          Filtered Data Table <span class="tab-count" id="tabTableCount">600</span>
+        </button>
+        <button class="tab-btn" role="tab" data-tab="cleaning" aria-selected="false">
+          Cleaning Report
+        </button>
+      </nav>
+
+      <!-- Empty Filter State -->
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-icon">🔍</div>
+        <h3>No orders match your current filters</h3>
+        <p>Try widening your age or order value range, or clear your search term.</p>
+        <button class="btn btn-primary" id="emptyResetBtn">Reset All Filters</button>
+      </div>
+
+      <!-- TAB 1: All Charts (12) -->
+      <section class="tab-panel active" id="panel-charts">
+        <div class="charts-grid">
+          <article class="chart-card">
+            <div class="chart-header">
+              <div>
+                <h2>1. Donut Chart: Orders by Product Category</h2>
+                <p>Share of total orders across product categories</p>
+              </div>
+            </div>
+            <div class="chart-plot" id="chart-pie"></div>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-header">
+              <div>
+                <h2>2. Histogram: Customer Age Distribution</h2>
+                <p>Order frequency by customer age with mean line</p>
+              </div>
+            </div>
+            <div class="chart-plot" id="chart-hist"></div>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-header">
+              <div>
+                <h2>3. Line Chart: Monthly Order &amp; Revenue Trend (2025)</h2>
+                <p>Monthly seasonality across the full calendar year</p>
+              </div>
+            </div>
+            <div class="chart-plot" id="chart-line"></div>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-header">
+              <div>
+                <h2>4. Bar Chart: Top 15 Markets by Orders</h2>
+                <p>Ranked country order volume (hover for revenue)</p>
+              </div>
+            </div>
+            <div class="chart-plot" id="chart-bar"></div>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-header">
+              <div>
+                <h2>5. Scatter Plot: Annual Income vs Order Value</h2>
+                <p>Spending behavior segmented by customer tier</p>
+              </div>
+            </div>
+            <div class="chart-plot" id="chart-scatter"></div>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-header">
+              <div>
+                <h2>6. Box Plot: Order Value by Category</h2>
+                <p>Spread, median, quartiles, and outlier purchases</p>
+              </div>
+            </div>
+            <div class="chart-plot" id="chart-box"></div>
+          </article>
+
+          <article class="chart-card chart-full">
+            <div class="chart-header">
+              <div>
+                <h2>7. Heatmap: Feature Correlation Matrix</h2>
+                <p>Live Pearson correlation coefficients across numeric features (updates with filters)</p>
+              </div>
+            </div>
+            <div class="chart-plot chart-plot-tall" id="chart-heatmap"></div>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-header">
+              <div>
+                <h2>8. Area Chart: Monthly Orders by Category</h2>
+                <p>Stacked category contribution over 12 months</p>
+              </div>
+            </div>
+            <div class="chart-plot" id="chart-area"></div>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-header">
+              <div>
+                <h2>9. Count Plot: Frequency of Payment Method</h2>
+                <p>Preferred checkout methods by order count</p>
+              </div>
+            </div>
+            <div class="chart-plot" id="chart-count"></div>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-header">
+              <div>
+                <h2>10. Violin Plot: Satisfaction Score by Shipping Tier</h2>
+                <p>Distribution density of ratings for Express, Standard &amp; Economy</p>
+              </div>
+            </div>
+            <div class="chart-plot" id="chart-violin"></div>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-header">
+              <div>
+                <h2>11. Bonus Bubble Chart: Income vs Profit</h2>
+                <p>Bubble size = Order Quantity &bull; Color = Product Category</p>
+              </div>
+            </div>
+            <div class="chart-plot" id="chart-bubble"></div>
+          </article>
+
+          <article class="chart-card chart-full">
+            <div class="chart-header">
+              <div>
+                <h2>12. Bonus Insight: Avg Order Value &amp; Return Rate by Customer Tier</h2>
+                <p>Comparing spending power (bars) against return rate % (line) across segments</p>
+              </div>
+            </div>
+            <div class="chart-plot" id="chart-tier-combo"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 2: Filtered Data Table -->
+      <section class="tab-panel" id="panel-table">
+        <div class="card">
+          <div class="table-toolbar">
+            <div>
+              <h2>Filtered Order Records</h2>
+              <p class="muted" id="tableSummaryText">Showing 1–20 of 600 orders</p>
+            </div>
+            <div class="table-controls">
+              <label for="pageSizeSelect" class="muted">Rows:</label>
+              <select id="pageSizeSelect" class="compact-select">
+                <option value="15">15</option>
+                <option value="25" selected>25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table" id="dataTable">
+              <thead>
+                <tr id="tableHeadRow"></tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="pagination-bar">
+            <button class="btn btn-secondary btn-sm" id="prevPageBtn">← Previous</button>
+            <span class="muted" id="pageIndicator">Page 1 of 24</span>
+            <button class="btn btn-secondary btn-sm" id="nextPageBtn">Next →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Cleaning Report -->
+      <section class="tab-panel" id="panel-cleaning">
+        <div class="cleaning-kpis" id="cleaningKpis"></div>
+
+        <div class="cleaning-grid">
+          <article class="card">
+            <div class="card-head">
+              <h2>Raw vs Cleaned Records</h2>
+              <p class="muted">Pipeline impact from <code>data/raw_ecommerce_sales.csv</code> to <code>cleaned_ecommerce_sales.csv</code></p>
+            </div>
+            <div class="chart-plot chart-plot-sm" id="chart-cleaning-summary"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2>Data Quality Readiness</h2>
+              <p class="muted">Automated verification checks after cleaning</p>
+            </div>
+            <div class="quality-checklist" id="qualityChecklist"></div>
+          </article>
+        </div>
+
+        <article class="card mt-16">
+          <div class="card-head">
+            <h2>Transformation &amp; Cleaning Steps Log</h2>
+            <p class="muted">Executed reproducibly via <code>prepare_data.ps1</code></p>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Step</th>
+                  <th>Column(s)</th>
+                  <th>Action Performed</th>
+                  <th class="num">Records Affected</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="cleaningStepsBody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card mt-16">
+          <div class="card-head">
+            <h2>Dataset Schema &amp; Missingness Audit</h2>
+            <p class="muted">Column types and missing values before vs after imputation</p>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Column</th>
+                  <th>Data Type</th>
+                  <th>Analytical Role</th>
+                  <th class="num">Missing (Raw)</th>
+                  <th class="num">Missing (Clean)</th>
+                </tr>
+              </thead>
+              <tbody id="schemaBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <footer class="app-footer">
+        <span>CommercePulse Analytics Dashboard &bull; Built with HTML, CSS, JavaScript &amp; Plotly.js</span>
+        <span>Dataset: <code>data/cleaned_ecommerce_sales.csv</code> (600 cleaned records)</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
