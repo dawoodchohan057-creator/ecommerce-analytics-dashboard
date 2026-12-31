@@ -1,5 +1,8 @@
 # CommercePulse — Global E-Commerce Analytics Dashboard (2025)
 
+## Live Dashboard
+**[Open Live Interactive Dashboard](https://dawoodchohan057-creator.github.io/ecommerce-analytics-dashboard/)**
+
 An interactive Exploratory Data Analysis (EDA) dashboard built with **HTML, CSS, JavaScript, and Plotly.js** — no Python or Node installation required to run it!
 
 ## What's Inside
@@ -11,7 +14,7 @@ An interactive Exploratory Data Analysis (EDA) dashboard built with **HTML, CSS,
 - `data/raw_ecommerce_sales.csv` — Raw dataset (624 rows with duplicates, missing values, casing issues, invalid ages)
 - `data/cleaned_ecommerce_sales.csv` — Cleaned dataset (600 ready-to-analyze records across 24 columns)
 
-## How to Run
+## How to Run Locally
 Simply double-click **`index.html`** in File Explorer to open it in Chrome, Edge, or Firefox.
 
 ## Key Features
